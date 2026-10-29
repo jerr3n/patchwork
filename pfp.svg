@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+    <defs>
+        <clipPath id="patch">
+            <rect x="106" y="106" width="300" height="300" rx="60"/>
+        </clipPath>
+    </defs>
+
+    <!-- Flat background (delete this line for a transparent avatar) -->
+    <rect width="512" height="512" fill="#e6e9ef"/>
+
+    <g transform="rotate(-8 256 256)">
+        <!-- Nine fabric pieces (Catppuccin Latte) -->
+        <g clip-path="url(#patch)">
+            <rect x="106" y="106" width="100.5" height="100.5" fill="#d20f39"/>
+            <rect x="206" y="106" width="100.5" height="100.5" fill="#fe640b"/>
+            <rect x="306" y="106" width="100.5" height="100.5" fill="#df8e1d"/>
+            <rect x="106" y="206" width="100.5" height="100.5" fill="#8839ef"/>
+            <rect x="206" y="206" width="100.5" height="100.5" fill="#ea76cb"/>
+            <rect x="306" y="206" width="100.5" height="100.5" fill="#40a02b"/>
+            <rect x="106" y="306" width="100.5" height="100.5" fill="#7287fd"/>
+            <rect x="206" y="306" width="100.5" height="100.5" fill="#1e66f5"/>
+            <rect x="306" y="306" width="100.5" height="100.5" fill="#179299"/>
+        </g>
+
+        <!-- Stitching: concentric with the patch (radius 30 = 60 - 30).
+             Every run starts and ends mid-gap so seams meet in the gaps;
+             runs are nudged slightly to fit whole stitches. -->
+        <g stroke="#eff1f5" stroke-width="9" stroke-linecap="round" fill="none">
+            <path d="M306 136 H346 A30 30 0 0 1 376 166 V206" stroke-dasharray="15.25 16.53" stroke-dashoffset="23.52"/>
+            <path d="M376 306 V346 A30 30 0 0 1 346 376 H306" stroke-dasharray="15.25 16.53" stroke-dashoffset="23.52"/>
+            <path d="M206 376 H166 A30 30 0 0 1 136 346 V306" stroke-dasharray="15.25 16.53" stroke-dashoffset="23.52"/>
+            <path d="M136 206 V166 A30 30 0 0 1 166 136 H206" stroke-dasharray="15.25 16.53" stroke-dashoffset="23.52"/>
+            <path d="M206 136 H306" stroke-dasharray="16 17.33" stroke-dashoffset="24.67"/>
+            <path d="M376 206 V306" stroke-dasharray="16 17.33" stroke-dashoffset="24.67"/>
+            <path d="M306 376 H206" stroke-dasharray="16 17.33" stroke-dashoffset="24.67"/>
+            <path d="M136 306 V206" stroke-dasharray="16 17.33" stroke-dashoffset="24.67"/>
+            <path d="M206 136 V206" stroke-dasharray="16.8 18.2" stroke-dashoffset="25.9"/>
+            <path d="M206 206 V306" stroke-dasharray="16 17.33" stroke-dashoffset="24.67"/>
+            <path d="M206 306 V376" stroke-dasharray="16.8 18.2" stroke-dashoffset="25.9"/>
+            <path d="M136 206 H206" stroke-dasharray="16.8 18.2" stroke-dashoffset="25.9"/>
+            <path d="M206 206 H306" stroke-dasharray="16 17.33" stroke-dashoffset="24.67"/>
+            <path d="M306 206 H376" stroke-dasharray="16.8 18.2" stroke-dashoffset="25.9"/>
+            <path d="M306 136 V206" stroke-dasharray="16.8 18.2" stroke-dashoffset="25.9"/>
+            <path d="M306 206 V306" stroke-dasharray="16 17.33" stroke-dashoffset="24.67"/>
+            <path d="M306 306 V376" stroke-dasharray="16.8 18.2" stroke-dashoffset="25.9"/>
+            <path d="M136 306 H206" stroke-dasharray="16.8 18.2" stroke-dashoffset="25.9"/>
+            <path d="M206 306 H306" stroke-dasharray="16 17.33" stroke-dashoffset="24.67"/>
+            <path d="M306 306 H376" stroke-dasharray="16.8 18.2" stroke-dashoffset="25.9"/>
+        </g>
+    </g>
+</svg>
