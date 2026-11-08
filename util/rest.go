@@ -7,16 +7,29 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"time"
+
+	"gorm.io/gorm"
 )
 
 // Client makes REST calls as the bot.
 type Client struct {
 	Token string
+	DB    *gorm.DB
 }
 
 // API sends a JSON request to the Discord REST API as the bot.
 func (c *Client) API(ctx context.Context, method, path string, body any) error {
 	return Do(ctx, method, path, "Bot "+c.Token, body, nil)
+}
+
+func (c *Client) TimeoutMember(ctx context.Context, guildID, userID Snowflake, until *time.Time) (*Member, error) {
+	body := struct {
+		Until *time.Time `json:"communication_disabled_until"`
+	}{until}
+	var out Member
+	err := Do(ctx, "PATCH", "/guilds/"+guildID.String()+"/members/"+userID.String(), "Bot "+c.Token, body, &out)
+	return &out, err
 }
 
 // Do sends a request with auth as the full Authorization header ("Bot ...",

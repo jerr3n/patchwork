@@ -21,6 +21,8 @@ import (
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 	"go.yaml.in/yaml/v4"
+	"gorm.io/driver/postgres"
+	"gorm.io/gorm"
 )
 
 type BotConfig struct {
@@ -28,6 +30,7 @@ type BotConfig struct {
 	Id     string `yaml:"id"`
 	Secret string `yaml:"secret"`
 	Pubkey string `yaml:"pubkey"`
+	DB     string `yaml:"db"`
 	Roles  struct {
 		Mod   string `yaml:"mod"`
 		Admin string `yaml:"admin"`
@@ -53,7 +56,11 @@ func main() {
 	if err != nil {
 		logger.Fatal("failed to parse config", zap.Error(err))
 	}
-	client := &util.Client{Token: cfg.Token}
+	db, err := gorm.Open(postgres.Open(cfg.DB), &gorm.Config{})
+	if err != nil {
+		logger.Fatal("failed to connect to database", zap.Error(err))
+	}
+	client := &util.Client{Token: cfg.Token, DB: db}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	con, _, err := websocket.Dial(ctx, util.Gateway, nil)

@@ -114,6 +114,23 @@ func (c *Command) sub(name string) *Command {
 	return nil
 }
 
+func Text(s string) util.Component {
+	return util.Component{Type: util.ComponentTextDisplay, Content: s}
+}
+
+func EmbedSend(ctx context.Context, c Call, cmps []util.Component, parent util.Component) error {
+	shadow := parent
+	shadow.Components = cmps
+	_, err := c.Client.Respond(ctx, c.Interaction, util.InteractionResponse{
+		Type: util.ResponseChannelMessageWithSource,
+		Data: &util.InteractionCallbackData{
+			Flags:      util.MessageFlagIsComponentsV2,
+			Components: []util.Component{shadow},
+		},
+	})
+	return err
+}
+
 func (c *Command) options() []util.CommandOption {
 	if len(c.Subcommands) == 0 {
 		return c.Args

@@ -2,13 +2,13 @@ package cmd
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"regexp"
 	"strconv"
 	"strings"
 	"time"
 
-	"github.com/davecgh/go-spew/spew"
 	"github.com/jerr3n/patchwork/util"
 )
 
@@ -71,10 +71,12 @@ func init() {
 				Description: "Timeout a member",
 				Args: []util.CommandOption{
 					{Type: util.OptionUser, Name: "user", Description: "Who to time out", Required: true},
-					{Type: util.OptionString, Name: "time", Description: "How long to time out for", Required: false},
+					{Type: util.OptionString, Name: "duration", Description: "How long to time out for", Required: false},
 				},
 				Run: func(ctx context.Context, c *Call) error {
-					spew.Dump(c.Interaction)
+					if c.Data.Resolved == nil {
+						return errors.New("data not resolved")
+					}
 					u, _ := c.Args.Get("user")
 					id, err := u.Snowflake()
 					if err != nil {
@@ -86,6 +88,35 @@ func init() {
 						return err
 					}
 					until := StrTime(&s)
+					disableTimeout := false
+
+					if d == nil {
+						if m, ok := c.Data.Resolved.Members[id]; ok && m.CommunicationDisabledUntil != nil && m.CommunicationDisabledUntil.After(time.Now()) {
+							disableTimeout = true
+							entry := util.Audit{
+								User:      id,
+								Moderator: c.Interaction.Invoker().ID,
+								Reason:    nil,
+								Action:    util.ActionTimeout,
+								At:        time.Now(),
+								Until:     time.Now(),
+							}
+							_, err := c.Client.TimeoutMember(ctx, c.Interaction.GuildID, id, nil)
+							if err != nil {
+								return err
+							}
+							if err := c.Client.DB.WithContext(ctx).Create(&entry).Error; err != nil {
+								return err
+							}
+							_, err = c.Client.Respond(ctx, c.Interaction, util.InteractionResponse{
+								Type: util.ResponseChannelMessageWithSource,
+								Data: &util.InteractionCallbackData{
+									Content: fmt.Sprintf("Removed timeout from <@%v>.", id),
+								},
+							})
+						}
+					}
+
 					_, err = c.Client.Respond(ctx, c.Interaction, util.InteractionResponse{
 						Type: util.ResponseChannelMessageWithSource,
 						Data: &util.InteractionCallbackData{

@@ -14,9 +14,10 @@ func init() {
 		Description: "Check bot latency",
 		Run: func(ctx context.Context, c *Call) error {
 			init := time.Now().UnixMilli()
-			_, err := c.Client.Respond(ctx, c.Interaction, util.InteractionResponse{
-				Type: util.ResponseChannelMessageWithSource,
-				Data: &util.InteractionCallbackData{Content: "Measuring..."},
+			err := EmbedSend(ctx, *c, []util.Component{
+				Text("Measuring..."),
+			}, util.Component{
+				Type: util.ComponentContainer,
 			})
 			if err != nil {
 				return err
@@ -26,6 +27,7 @@ func init() {
 			_, err = c.Client.EditResponse(ctx, c.Interaction, util.MessageEdit{
 				Content: new(fmt.Sprintf("Pong! %dms", latency)),
 			})
+			
 			return err
 		},
 	})
